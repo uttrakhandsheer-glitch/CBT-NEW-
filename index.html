@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bermuda Triangle CBT — Winter Edition</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #08121e;
@@ -187,8 +190,24 @@
 
   .score-hero {
     text-align: center; padding: 26px 18px;
-    background: radial-gradient(400px 200px at 50% 0%, rgba(56, 189, 248, 0.28), transparent 70%), var(--card);
+    background: radial-gradient(420px 220px at 50% 0%, rgba(56, 189, 248, 0.30), transparent 72%), var(--card);
     border-color: rgba(125, 211, 252, 0.35);
+  }
+  .congrats-cursive {
+    font-family: "Great Vibes", "Brush Script MT", "Segoe Script", cursive;
+    font-size: clamp(2.1rem, 6vw, 3.1rem);
+    color: #e0f2fe;
+    line-height: 1.2;
+    margin: 12px 0 4px;
+    text-shadow: 0 0 22px rgba(56, 189, 248, 0.65);
+    letter-spacing: 0.5px;
+  }
+  .motivation-line {
+    font-size: 0.94rem;
+    color: #bae6fd;
+    font-style: italic;
+    margin-bottom: 10px;
+    opacity: 0.95;
   }
   .score-big { font-size: 3rem; font-weight: 900; color: var(--ice); text-shadow: 0 0 28px rgba(56, 189, 248, 0.55); line-height: 1.1; margin: 8px 0 4px; }
   .bar-track { height: 12px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; display: flex; margin: 12px 0; }
@@ -352,6 +371,8 @@
   <section id="view-result" class="hidden">
     <div class="card score-hero">
       <span class="pill pill-good" id="res-integrity">Integrity 100 • Clean Attempt</span>
+      <div class="congrats-cursive" id="res-congrats">Congratulations, Student!</div>
+      <div class="motivation-line" id="res-motivation">Keep pushing — every mock test brings your white coat closer!</div>
       <div class="score-big" id="res-score">0 / 12</div>
       <p style="color:var(--muted);font-size:0.9rem;" id="res-subtitle">Accuracy: 0% • Time: 0s</p>
 
@@ -456,6 +477,22 @@ const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+const MOTIVATIONS_HIGH = [
+  "Outstanding performance! NEET 2027 mein white coat pakka hai!",
+  "Brilliant focus and accuracy — keep this momentum flying!",
+  "Topper mindset unlocked! Future Doctor loading..."
+];
+const MOTIVATIONS_MID = [
+  "Solid effort! Har galti ko analyze karo aur agle mock mein +20 marks badao.",
+  "You are building real momentum — consistency beats everything!",
+  "Great progress! Revise your wrong questions and come back stronger."
+];
+const MOTIVATIONS_LOW = [
+  "Har topper ki shuruat yahin se hoti hai — girna nahi, seekhna aur uthna hai!",
+  "Don't stop! Today's revision is tomorrow's selection.",
+  "One mock test doesn't define you — keep practicing, you've got this!"
+];
+
 const SAMPLE_TITLE = "NEET CBT Winter Sample (Phy • Chem • Bio)";
 const SAMPLE_QUESTIONS = [
   {
@@ -518,9 +555,9 @@ CH₃ — CH₂ — CH — CH₂ — CH = CH — CH — CH₂ — CH₂ — CH�
   }
 ];
 
-const STORAGE_PAPER = "bt_winter_paper_v3";
-const STORAGE_OFFICIAL = "bt_winter_official_v3";
-const STORAGE_LB = "bt_winter_lb_v3";
+const STORAGE_PAPER = "bt_winter_paper_final";
+const STORAGE_OFFICIAL = "bt_winter_official_final";
+const STORAGE_LB = "bt_winter_lb_final";
 
 let paperTitle = SAMPLE_TITLE;
 let paperDurationMins = 180;
@@ -542,13 +579,15 @@ function fmtClock(sec) {
 function showView(name) {
   ["dashboard", "test", "result"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== name));
 }
+function pickMotivation(pct) {
+  const pool = pct >= 75 ? MOTIVATIONS_HIGH : pct >= 45 ? MOTIVATIONS_MID : MOTIVATIONS_LOW;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 function parsePaperPayload(rawText) {
   const parsed = JSON.parse(rawText);
   const list = Array.isArray(parsed) ? parsed : parsed?.questions;
-  if (!Array.isArray(list) || !list.length) {
-    throw new Error("Valid questions array nahi mila");
-  }
+  if (!Array.isArray(list) || !list.length) throw new Error("Valid questions array nahi mila");
   const title = (!Array.isArray(parsed) && parsed?.title) || $("admin-title").value.trim() || "Custom NEET CBT";
   const durationMinutes = (!Array.isArray(parsed) && Number(parsed?.durationMinutes)) || Math.max(list.length, 20);
   return { title, durationMinutes, list };
@@ -716,10 +755,13 @@ async function finishTest() {
   const maxScore = questions.length * 4;
   const attempted = correct + wrong;
   const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+  const pct = maxScore > 0 ? Math.max(0, Math.round((score / maxScore) * 100)) : 0;
   const integrity = Math.max(0, 100 - state.tabSwitches * 10);
   const sName = $("student-name").value.trim() || "Student";
+  const motivation = pickMotivation(pct);
 
   const result = {
+    studentName: sName, motivation,
     score, maxScore, correct, wrong, skip, accuracy, totalTime, integrity,
     tabSwitches: state.tabSwitches, answers: { ...state.answers }, times: { ...state.times },
     date: new Date().toLocaleString()
@@ -740,6 +782,9 @@ async function finishTest() {
 
 function renderResult(res, filter = "all") {
   showView("result");
+  const displayName = res.studentName || $("student-name").value.trim() || "Champion";
+  $("res-congrats").textContent = `Congratulations, ${displayName}!`;
+  $("res-motivation").textContent = res.motivation || pickMotivation(res.accuracy || 0);
   $("res-score").textContent = `${res.score} / ${res.maxScore}`;
   $("res-subtitle").textContent = `Accuracy: ${res.accuracy}% • Time: ${res.totalTime}s`;
   $("res-correct").textContent = res.correct;
@@ -837,16 +882,12 @@ $("admin-json-file").onchange = async (e) => {
 $("btn-save-paper").onclick = async () => {
   try {
     const { title, durationMinutes, list } = parsePaperPayload($("admin-json").value);
-    paperTitle = title;
-    paperDurationMins = durationMinutes;
-    questions = list;
+    paperTitle = title; paperDurationMins = durationMinutes; questions = list;
     localStorage.setItem(STORAGE_PAPER, JSON.stringify({ title: paperTitle, durationMinutes: paperDurationMins, questions }));
     if (sb) {
       await sb.from("cbt_papers").upsert({ id: 1, title: paperTitle, questions, updated_at: new Date().toISOString() });
       showToast("Saved locally & synced to Supabase!");
-    } else {
-      showToast("Saved locally!");
-    }
+    } else showToast("Saved locally!");
     $("admin-modal").classList.add("hidden");
     renderDashboard();
   } catch (e) { alert("Error: " + e.message); }
