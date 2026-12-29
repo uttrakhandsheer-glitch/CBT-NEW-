@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bermuda Triangle CBT — Winter Edition</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
     --bg: #08121e;
@@ -16,7 +17,6 @@
     --muted: #93b0cb;
     --ice: #7dd3fc;
     --ice-2: #38bdf8;
-    --cyan: #22d3ee;
     --good: #34d399;
     --bad: #fb7185;
     --warn: #fbbf24;
@@ -38,140 +38,60 @@
     overflow-x: hidden;
   }
 
-  /* Falling Snow Canvas */
-  #snow-canvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
+  #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
-  .app {
-    position: relative;
-    z-index: 1;
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 16px 14px 96px;
-  }
+  .app { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 16px 14px 96px; }
 
-  /* Topbar */
   .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow); margin-bottom: 18px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    font-size: 1rem;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.4px; font-size: 1rem; }
   .brand-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 34px; height: 34px; border-radius: 10px;
     background: linear-gradient(135deg, var(--ice-2), #0ea5e9 55%, #1d4ed8);
-    display: grid;
-    place-items: center;
-    font-size: 1rem;
+    display: grid; place-items: center; font-size: 1rem;
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
   }
-  .brand span.sub {
-    display: block;
-    font-size: 0.68rem;
-    color: var(--ice);
-    font-weight: 600;
-    letter-spacing: 0.6px;
-  }
+  .brand span.sub { display: block; font-size: 0.68rem; color: var(--ice); font-weight: 600; letter-spacing: 0.6px; }
   .top-actions { display: flex; align-items: center; gap: 8px; }
 
-  /* Buttons */
   .btn {
-    border: 1px solid var(--border);
-    background: rgba(125, 211, 252, 0.08);
-    color: var(--text);
-    padding: 9px 14px;
-    border-radius: 12px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
+    border: 1px solid var(--border); background: rgba(125, 211, 252, 0.08); color: var(--text);
+    padding: 9px 14px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
     transition: transform .15s ease, background .15s ease, border-color .15s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   .btn:hover { background: rgba(125, 211, 252, 0.16); border-color: var(--border-strong); }
   .btn:active { transform: scale(0.97); }
   .btn-primary {
     background: linear-gradient(135deg, #38bdf8, #0284c7);
-    border-color: rgba(186, 230, 253, 0.5);
-    color: #031321;
-    font-weight: 800;
+    border-color: rgba(186, 230, 253, 0.5); color: #031321; font-weight: 800;
     box-shadow: 0 8px 24px rgba(14, 165, 233, 0.32);
   }
-  .btn-primary:hover { background: linear-gradient(135deg, #7dd3fc, #0ea5e9); }
-  .btn-danger {
-    background: rgba(251, 113, 133, 0.14);
-    border-color: rgba(251, 113, 133, 0.4);
-    color: #fecdd3;
-  }
-  .btn-good {
-    background: rgba(52, 211, 153, 0.14);
-    border-color: rgba(52, 211, 153, 0.4);
-    color: #a7f3d0;
-  }
-  .btn-warn {
-    background: rgba(251, 191, 36, 0.14);
-    border-color: rgba(251, 191, 36, 0.4);
-    color: #fde68a;
-  }
+  .btn-danger { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
+  .btn-good { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+  .btn-warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
 
-  /* Glass Card */
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow);
   }
   .card + .card { margin-top: 14px; }
-
   .hidden { display: none !important; }
 
-  /* Dashboard */
   .hero {
     padding: 24px 20px;
-    background:
-      linear-gradient(135deg, rgba(14, 116, 144, 0.25), rgba(15, 31, 51, 0.85)),
-      var(--card);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.25), rgba(15, 31, 51, 0.85)), var(--card);
     border-color: rgba(125, 211, 252, 0.28);
   }
   .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    background: rgba(125, 211, 252, 0.14);
-    color: var(--ice);
-    border: 1px solid rgba(125, 211, 252, 0.25);
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.4px;
+    background: rgba(125, 211, 252, 0.14); color: var(--ice); border: 1px solid rgba(125, 211, 252, 0.25);
   }
   .pill-warn { background: rgba(251, 191, 36, 0.14); color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
   .pill-good { background: rgba(52, 211, 153, 0.14); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.35); }
@@ -180,319 +100,146 @@
   .hero h1 { font-size: 1.55rem; margin: 12px 0 6px; line-height: 1.25; }
   .hero p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 18px 0;
-  }
-  .stat-box {
-    background: rgba(6, 16, 28, 0.55);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px;
-    text-align: center;
-  }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .stat-box { background: rgba(6, 16, 28, 0.55); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
   .stat-box .num { font-size: 1.35rem; font-weight: 800; color: var(--ice); }
   .stat-box .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-  .subject-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .subj-card {
-    background: rgba(6, 16, 28, 0.5);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-  }
+  .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+  .subj-card { background: rgba(6, 16, 28, 0.5); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
   .subj-card h3 { font-size: 0.98rem; margin-bottom: 4px; }
   .subj-card p { font-size: 0.8rem; color: var(--muted); }
 
   .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 
-  /* CBT Test Screen */
+  .student-bar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px;
+    padding: 10px 12px; background: rgba(5, 13, 24, 0.55); border: 1px solid var(--border); border-radius: 12px;
+  }
+
   .test-sticky {
-    position: sticky;
-    top: 10px;
-    z-index: 20;
-    background: rgba(9, 20, 34, 0.92);
-    border: 1px solid var(--border-strong);
-    border-radius: 16px;
-    padding: 10px 12px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    margin-bottom: 14px;
-    box-shadow: var(--shadow);
+    position: sticky; top: 10px; z-index: 20;
+    background: rgba(9, 20, 34, 0.92); border: 1px solid var(--border-strong); border-radius: 16px;
+    padding: 10px 12px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    margin-bottom: 14px; box-shadow: var(--shadow);
   }
-  .test-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
+  .test-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .timer-pill {
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    font-size: 0.92rem;
-    color: var(--ice);
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    padding: 5px 11px;
-    border-radius: 999px;
+    font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.92rem; color: var(--ice);
+    background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 5px 11px; border-radius: 999px;
   }
-  .subj-tabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
+  .subj-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .subj-tab {
-    flex: 1;
-    min-width: max-content;
-    border: 1px solid var(--border);
-    background: rgba(255,255,255,0.03);
-    color: var(--muted);
-    padding: 7px 11px;
-    border-radius: 10px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
+    flex: 1; min-width: max-content; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03); color: var(--muted);
+    padding: 7px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
-  .subj-tab.active {
-    background: rgba(56, 189, 248, 0.18);
-    border-color: var(--ice-2);
-    color: var(--text);
-  }
+  .subj-tab.active { background: rgba(56, 189, 248, 0.18); border-color: var(--ice-2); color: var(--text); }
 
-  .q-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
+  .q-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .q-meta-left { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .q-text {
-    font-size: 1.03rem;
-    line-height: 1.6;
-    margin-bottom: 14px;
-    white-space: pre-wrap;
-  }
+  .q-text { font-size: 1.03rem; line-height: 1.6; margin-bottom: 14px; white-space: pre-wrap; }
 
-  /* Diagrams & Scrollable Chemistry */
   .diagram-box {
-    background: rgba(5, 13, 24, 0.72);
-    border: 1px solid rgba(125, 211, 252, 0.24);
-    border-radius: 14px;
-    padding: 14px;
-    margin: 12px 0 16px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    text-align: center;
+    background: rgba(5, 13, 24, 0.72); border: 1px solid rgba(125, 211, 252, 0.24);
+    border-radius: 14px; padding: 14px; margin: 12px 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center;
   }
-  .diagram-box svg {
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }
+  .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   .chem-scroll {
-    background: rgba(5, 13, 24, 0.78);
-    border: 1px solid rgba(125, 211, 252, 0.24);
-    border-radius: 14px;
-    padding: 14px 16px;
-    margin: 12px 0 16px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    font-family: "Courier New", Consolas, monospace;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: #bae6fd;
-    white-space: pre;
+    background: rgba(5, 13, 24, 0.78); border: 1px solid rgba(125, 211, 252, 0.24);
+    border-radius: 14px; padding: 14px 16px; margin: 12px 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    font-family: "Courier New", Consolas, monospace; font-size: 0.92rem; line-height: 1.5; color: #bae6fd; white-space: pre;
   }
-  .scroll-hint {
-    font-size: 0.7rem;
-    color: var(--muted);
-    margin-top: -10px;
-    margin-bottom: 12px;
-    text-align: right;
-  }
+  .scroll-hint { font-size: 0.7rem; color: var(--muted); margin-top: -10px; margin-bottom: 12px; text-align: right; }
 
-  /* Options */
   .options { display: grid; gap: 10px; }
   .opt {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 13px 14px;
-    border-radius: 14px;
-    background: rgba(7, 18, 32, 0.65);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: border-color .15s, background .15s, transform .1s;
+    display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-radius: 14px;
+    background: rgba(7, 18, 32, 0.65); border: 1px solid var(--border); cursor: pointer;
+    transition: border-color .15s, background .15s;
   }
   .opt:hover { border-color: var(--border-strong); background: rgba(56, 189, 248, 0.08); }
-  .opt.selected {
-    border-color: var(--ice-2);
-    background: rgba(56, 189, 248, 0.18);
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-  }
+  .opt.selected { border-color: var(--ice-2); background: rgba(56, 189, 248, 0.18); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
   .opt-key {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    border-radius: 8px;
-    background: rgba(125, 211, 252, 0.12);
-    color: var(--ice);
-    font-weight: 800;
-    font-size: 0.82rem;
-    display: grid;
-    place-items: center;
+    width: 28px; height: 28px; min-width: 28px; border-radius: 8px;
+    background: rgba(125, 211, 252, 0.12); color: var(--ice); font-weight: 800; font-size: 0.82rem;
+    display: grid; place-items: center;
   }
-  .opt.selected .opt-key {
-    background: var(--ice-2);
-    color: #031321;
-  }
+  .opt.selected .opt-key { background: var(--ice-2); color: #031321; }
   .opt-body { font-size: 0.94rem; line-height: 1.45; padding-top: 3px; }
 
-  /* Bottom Bar */
   .bottom-controls {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    background: rgba(8, 18, 30, 0.94);
-    border-top: 1px solid var(--border-strong);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    padding: 10px 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: rgba(8, 18, 30, 0.94); border-top: 1px solid var(--border-strong);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 10px 12px;
   }
-  .bottom-inner {
-    max-width: 980px;
-    margin: 0 auto;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
+  .bottom-inner { max-width: 980px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
   .bottom-inner .btn { flex: 1; min-width: max-content; padding: 10px 10px; font-size: 0.8rem; }
 
-  /* Palette */
-  .palette-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .pal-btn {
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: rgba(255,255,255,0.04);
-    color: var(--text);
-    font-weight: 700;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pal-btn { height: 38px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer; }
   .pal-btn.answered { background: rgba(52, 211, 153, 0.24); border-color: var(--good); color: #a7f3d0; }
   .pal-btn.marked { background: rgba(167, 139, 250, 0.28); border-color: var(--purple); color: #ede9fe; }
   .pal-btn.current { outline: 2px solid var(--ice); outline-offset: 1px; }
 
-  /* Result Screen */
   .score-hero {
-    text-align: center;
-    padding: 26px 18px;
+    text-align: center; padding: 26px 18px;
     background: radial-gradient(400px 200px at 50% 0%, rgba(56, 189, 248, 0.28), transparent 70%), var(--card);
     border-color: rgba(125, 211, 252, 0.35);
   }
-  .score-big {
-    font-size: 3rem;
-    font-weight: 900;
-    color: var(--ice);
-    text-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
-    line-height: 1.1;
-    margin: 8px 0 4px;
-  }
-  .bar-track {
-    height: 12px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-    margin: 12px 0;
-  }
+  .score-big { font-size: 3rem; font-weight: 900; color: var(--ice); text-shadow: 0 0 28px rgba(56, 189, 248, 0.55); line-height: 1.1; margin: 8px 0 4px; }
+  .bar-track { height: 12px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; display: flex; margin: 12px 0; }
   .bar-good { background: linear-gradient(90deg, #10b981, #34d399); height: 100%; }
   .bar-bad { background: linear-gradient(90deg, #e11d48, #fb7185); height: 100%; }
 
-  .review-item {
-    border: 1px solid var(--border);
-    background: rgba(6, 16, 28, 0.55);
-    border-radius: 14px;
-    padding: 14px;
-    margin-top: 10px;
-  }
+  .review-item { border: 1px solid var(--border); background: rgba(6, 16, 28, 0.55); border-radius: 14px; padding: 14px; margin-top: 10px; }
   .review-item.correct { border-left: 4px solid var(--good); }
   .review-item.wrong { border-left: 4px solid var(--bad); }
   .review-item.skip { border-left: 4px solid var(--warn); }
 
-  /* Modal */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 8, 16, 0.78);
-    backdrop-filter: blur(6px);
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    z-index: 100;
+    position: fixed; inset: 0; background: rgba(2, 8, 16, 0.78); backdrop-filter: blur(6px);
+    display: grid; place-items: center; padding: 16px; z-index: 100;
   }
   .modal {
-    width: 100%;
-    max-width: 680px;
-    max-height: 88vh;
-    overflow-y: auto;
-    background: var(--card-solid);
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
-    padding: 18px;
+    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
+    background: var(--card-solid); border: 1px solid var(--border-strong); border-radius: 18px; padding: 18px;
     box-shadow: var(--shadow);
   }
   textarea, input[type="text"], input[type="password"] {
-    width: 100%;
-    background: rgba(5, 13, 24, 0.8);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 0.88rem;
+    width: 100%; background: rgba(5, 13, 24, 0.8); border: 1px solid var(--border);
+    color: var(--text); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.88rem;
   }
-  textarea.code-area {
-    font-family: "Courier New", Consolas, monospace;
-    min-height: 220px;
-    font-size: 0.78rem;
+  textarea.code-area { font-family: "Courier New", Consolas, monospace; min-height: 180px; font-size: 0.78rem; }
+  .upload-box {
+    border: 1.5px dashed var(--border-strong);
+    background: rgba(56, 189, 248, 0.08);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0 12px;
+    text-align: center;
+  }
+  .upload-box label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ice);
+    font-size: 0.9rem;
   }
   .toast {
-    position: fixed;
-    bottom: 78px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0ea5e9;
-    color: #031321;
-    font-weight: 800;
-    font-size: 0.84rem;
-    padding: 9px 16px;
-    border-radius: 999px;
-    z-index: 200;
-    box-shadow: 0 10px 25px rgba(14,165,233,0.4);
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: #0ea5e9; color: #031321; font-weight: 800; font-size: 0.84rem;
+    padding: 9px 16px; border-radius: 999px; z-index: 200; box-shadow: 0 10px 25px rgba(14,165,233,0.4);
+  }
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px; background: rgba(5, 13, 24, 0.55); border: 1px solid var(--border);
+    margin-top: 8px; font-size: 0.88rem;
   }
 </style>
 </head>
@@ -500,13 +247,12 @@
 <canvas id="snow-canvas"></canvas>
 
 <div class="app">
-  <!-- Topbar -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">❄</div>
       <div>
         BERMUDA TRIANGLE
-        <span class="sub">WINTER CBT • NEET PRACTICE</span>
+        <span class="sub" id="sync-status">WINTER CBT • LOCAL MODE</span>
       </div>
     </div>
     <div class="top-actions">
@@ -515,26 +261,22 @@
     </div>
   </header>
 
-  <!-- DASHBOARD VIEW -->
+  <!-- DASHBOARD -->
   <section id="view-dashboard">
     <div class="card hero">
-      <span class="pill">WINTER EDITION • LOCAL SAVE</span>
+      <span class="pill" id="dash-mode-pill">WINTER EDITION • SUPABASE READY</span>
       <h1 id="paper-title">NEET CBT Sample Mock Paper</h1>
-      <p>SVG Physics diagrams, horizontally scrollable Chemistry organic structures, live per-question timer, full result analysis, aur built-in Admin JSON paper loader.</p>
+      <p>SVG Physics diagrams, scrollable Chemistry organic structures, live per-question timer, full result analysis, password-protected Admin Panel, aur JSON file upload.</p>
+
+      <div class="student-bar">
+        <span style="font-size:0.8rem;color:var(--ice);font-weight:700;">Student Name:</span>
+        <input type="text" id="student-name" placeholder="Apna naam likho (e.g. Arman)" style="max-width:240px;padding:7px 10px;">
+      </div>
 
       <div class="stats-grid">
-        <div class="stat-box">
-          <div class="num" id="dash-qcount">3</div>
-          <div class="lbl">Questions</div>
-        </div>
-        <div class="stat-box">
-          <div class="num" id="dash-mins">180</div>
-          <div class="lbl">Minutes</div>
-        </div>
-        <div class="stat-box">
-          <div class="num" id="dash-marks">12</div>
-          <div class="lbl">Total Marks</div>
-        </div>
+        <div class="stat-box"><div class="num" id="dash-qcount">3</div><div class="lbl">Questions</div></div>
+        <div class="stat-box"><div class="num" id="dash-mins">180</div><div class="lbl">Minutes</div></div>
+        <div class="stat-box"><div class="num" id="dash-marks">12</div><div class="lbl">Total Marks</div></div>
       </div>
 
       <div class="subject-grid" id="dash-subjects"></div>
@@ -554,6 +296,14 @@
         </div>
         <button class="btn btn-primary" id="btn-open-result-2">Open Analysis</button>
       </div>
+    </div>
+
+    <div class="card" id="leaderboard-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="font-size:1rem;">Recent Official Attempts</h3>
+        <button class="btn" id="btn-refresh-lb" style="padding:6px 10px;font-size:0.78rem;">↻ Refresh</button>
+      </div>
+      <div id="lb-list"><p style="color:var(--muted);font-size:0.84rem;margin-top:8px;">Abhi koi official attempt record nahi hai.</p></div>
     </div>
   </section>
 
@@ -583,7 +333,6 @@
         </div>
         <span class="timer-pill" id="q-timer" style="font-size:0.78rem;">0s</span>
       </div>
-
       <div class="q-text" id="q-text"></div>
       <div id="q-diagram-slot"></div>
       <div class="options" id="q-options"></div>
@@ -607,18 +356,9 @@
       <p style="color:var(--muted);font-size:0.9rem;" id="res-subtitle">Accuracy: 0% • Time: 0s</p>
 
       <div class="stats-grid" style="margin-top:16px;">
-        <div class="stat-box">
-          <div class="num" style="color:var(--good);" id="res-correct">0</div>
-          <div class="lbl">Correct (+4)</div>
-        </div>
-        <div class="stat-box">
-          <div class="num" style="color:var(--bad);" id="res-wrong">0</div>
-          <div class="lbl">Wrong (−1)</div>
-        </div>
-        <div class="stat-box">
-          <div class="num" style="color:var(--warn);" id="res-skip">0</div>
-          <div class="lbl">Unattempted</div>
-        </div>
+        <div class="stat-box"><div class="num" style="color:var(--good);" id="res-correct">0</div><div class="lbl">Correct (+4)</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--bad);" id="res-wrong">0</div><div class="lbl">Wrong (−1)</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--warn);" id="res-skip">0</div><div class="lbl">Unattempted</div></div>
       </div>
 
       <div style="text-align:left;margin-top:14px;">
@@ -663,20 +403,42 @@
   </div>
 </div>
 
-<!-- Admin Modal -->
+<!-- Admin Password Modal -->
+<div class="modal-backdrop hidden" id="admin-auth-modal">
+  <div class="modal" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3>🔒 Admin Login</h3>
+      <button class="btn" id="btn-close-auth">✕</button>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Admin password daalo (code mein <code>ADMIN_PASS</code> change kar sakte ho).</p>
+    <input type="password" id="admin-pass-input" placeholder="Enter admin password">
+    <div class="cta-row">
+      <button class="btn btn-primary" id="btn-admin-unlock" style="width:100%;">Unlock Admin Panel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel Modal -->
 <div class="modal-backdrop hidden" id="admin-modal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3>⚙ Admin Panel — Add / Update Paper</h3>
+      <h3>⚙ Admin Panel — Paper Manager</h3>
       <button class="btn" id="btn-close-admin">✕</button>
     </div>
-    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Neeche JSON array paste karo aur <b>Save Paper</b> dabao. Physics ke liye <code>diagramType: "svg"</code> aur Chemistry long chain ke liye <code>diagramType: "chem"</code> use karo.</p>
+
+    <div class="upload-box">
+      <label for="admin-json-file">📁 Upload .json Paper File (No Copy-Paste Needed)</label>
+      <input type="file" id="admin-json-file" accept=".json,application/json" style="display:none;">
+      <p id="upload-file-status" style="font-size:0.76rem;color:var(--muted);margin-top:6px;">Array <code>[...]</code> ya object <code>{"questions":[...]}</code> dono supported hain.</p>
+    </div>
+
     <label style="font-size:0.78rem;color:var(--ice);font-weight:700;">Paper Title</label>
     <input type="text" id="admin-title" style="margin:6px 0 10px;" placeholder="NEET Mock Test">
-    <label style="font-size:0.78rem;color:var(--ice);font-weight:700;">Questions JSON</label>
+    <label style="font-size:0.78rem;color:var(--ice);font-weight:700;">Questions JSON (Auto-filled on file upload)</label>
     <textarea class="code-area" id="admin-json" style="margin-top:6px;"></textarea>
     <div class="cta-row">
-      <button class="btn btn-primary" id="btn-save-paper">Save Paper</button>
+      <button class="btn btn-primary" id="btn-save-paper">Save Paper (Local + Cloud)</button>
+      <button class="btn" id="btn-copy-link">Copy Student Link</button>
       <button class="btn" id="btn-reset-sample">Reset Sample</button>
       <button class="btn" id="btn-download-json">Export JSON</button>
     </div>
@@ -686,7 +448,14 @@
 <div class="toast hidden" id="toast"></div>
 
 <script>
-// ---------- DEFAULT SAMPLE PAPER ----------
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+const ADMIN_PASS = "bt2027";
+
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
 const SAMPLE_TITLE = "NEET CBT Winter Sample (Phy • Chem • Bio)";
 const SAMPLE_QUESTIONS = [
   {
@@ -731,14 +500,9 @@ const SAMPLE_QUESTIONS = [
     diagram: `        CH₃                  OH
         |                    |
 CH₃ — CH₂ — CH — CH₂ — CH = CH — CH — CH₂ — CH₂ — CH₃`,
-    options: [
-      "7-methylnon-4-en-3-ol",
-      "8-methyldec-5-en-4-ol",
-      "3-methylnon-4-en-7-ol",
-      "8-methyldec-4-en-5-ol"
-    ],
+    options: ["7-methylnon-4-en-3-ol", "8-methyldec-5-en-4-ol", "3-methylnon-4-en-7-ol", "8-methyldec-4-en-5-ol"],
     answer: 1,
-    explanation: "Longest chain containing the principal functional group (–OH) has 10 carbons (dec), giving –OH the lowest locant (4), double bond at 5, and methyl at 8: 8-methyldec-5-en-4-ol."
+    explanation: "Longest chain containing –OH has 10 carbons (dec), giving –OH the lowest locant (4), double bond at 5, and methyl at 8: 8-methyldec-5-en-4-ol."
   },
   {
     id: 3,
@@ -748,88 +512,115 @@ CH₃ — CH₂ — CH — CH₂ — CH = CH — CH — CH₂ — CH₂ — CH�
     text: "Which of the following organelles is responsible for packaging materials to be delivered either to the intracellular targets or secreted outside the cell?",
     diagramType: "none",
     diagram: "",
-    options: [
-      "Mitochondria",
-      "Golgi apparatus",
-      "Lysosomes",
-      "Peroxisomes"
-    ],
+    options: ["Mitochondria", "Golgi apparatus", "Lysosomes", "Peroxisomes"],
     answer: 1,
     explanation: "Golgi apparatus principally performs the function of packaging materials, modifying proteins, and forming glycoproteins and glycolipids."
   }
 ];
 
-// ---------- STATE ----------
-const STORAGE_PAPER = "bt_winter_paper_v1";
-const STORAGE_OFFICIAL = "bt_winter_official_v1";
+const STORAGE_PAPER = "bt_winter_paper_v3";
+const STORAGE_OFFICIAL = "bt_winter_official_v3";
+const STORAGE_LB = "bt_winter_lb_v3";
 
 let paperTitle = SAMPLE_TITLE;
+let paperDurationMins = 180;
 let questions = [];
 let state = {
-  mode: "official",
-  idx: 0,
-  answers: {},      // qid -> optIndex
-  marked: {},       // qid -> true
-  times: {},        // qid -> seconds
-  visits: {},       // qid -> count
-  globalLeft: 180 * 60,
-  tabSwitches: 0,
-  startedAt: null,
-  activeTimer: null,
-  qTimer: null
+  mode: "official", idx: 0, answers: {}, marked: {}, times: {}, visits: {},
+  globalLeft: 180 * 60, tabSwitches: 0, activeTimer: null
 };
 
-// Load saved paper
-function loadPaper() {
+const $ = (id) => document.getElementById(id);
+function showToast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(window._toastT); window._toastT = setTimeout(() => t.classList.add("hidden"), 2400);
+}
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(sec/3600)).padStart(2,"0")}:${String(Math.floor((sec%3600)/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+}
+function showView(name) {
+  ["dashboard", "test", "result"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== name));
+}
+
+function parsePaperPayload(rawText) {
+  const parsed = JSON.parse(rawText);
+  const list = Array.isArray(parsed) ? parsed : parsed?.questions;
+  if (!Array.isArray(list) || !list.length) {
+    throw new Error("Valid questions array nahi mila");
+  }
+  const title = (!Array.isArray(parsed) && parsed?.title) || $("admin-title").value.trim() || "Custom NEET CBT";
+  const durationMinutes = (!Array.isArray(parsed) && Number(parsed?.durationMinutes)) || Math.max(list.length, 20);
+  return { title, durationMinutes, list };
+}
+
+const params = new URLSearchParams(window.location.search);
+if (params.get("mode") === "student") $("btn-admin").classList.add("hidden");
+if (params.get("name")) $("student-name").value = params.get("name");
+
+async function loadPaper() {
+  if (sb) {
+    $("sync-status").textContent = "WINTER CBT • LIVE CLOUD";
+    try {
+      const { data, error } = await sb.from("cbt_papers").select("*").eq("id", 1).maybeSingle();
+      if (!error && data && Array.isArray(data.questions) && data.questions.length) {
+        paperTitle = data.title || SAMPLE_TITLE;
+        questions = data.questions;
+        localStorage.setItem(STORAGE_PAPER, JSON.stringify({ title: paperTitle, durationMinutes: paperDurationMins, questions }));
+        renderDashboard(); loadLeaderboard(); return;
+      }
+    } catch (e) {}
+  }
   try {
     const raw = localStorage.getItem(STORAGE_PAPER);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.questions) && parsed.questions.length) {
         paperTitle = parsed.title || SAMPLE_TITLE;
+        paperDurationMins = Number(parsed.durationMinutes) || 180;
         questions = parsed.questions;
-        return;
+        renderDashboard(); loadLeaderboard(); return;
       }
     }
   } catch (e) {}
   paperTitle = SAMPLE_TITLE;
+  paperDurationMins = 180;
   questions = structuredClone(SAMPLE_QUESTIONS);
+  renderDashboard(); loadLeaderboard();
 }
 
-// ---------- HELPERS ----------
-const $ = (id) => document.getElementById(id);
-function showToast(msg) {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.remove("hidden");
-  clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => t.classList.add("hidden"), 2200);
-}
-function fmtClock(sec) {
-  sec = Math.max(0, Math.floor(sec));
-  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-  const s = String(sec % 60).padStart(2, "0");
-  return `${h}:${m}:${s}`;
-}
-function showView(name) {
-  ["dashboard", "test", "result"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== name));
+async function loadLeaderboard() {
+  let rows = [];
+  if (sb) {
+    try {
+      const { data } = await sb.from("cbt_attempts").select("*").order("score", { ascending: false }).limit(10);
+      if (data) rows = data;
+    } catch (e) {}
+  } else {
+    try { rows = JSON.parse(localStorage.getItem(STORAGE_LB) || "[]"); } catch (e) {}
+  }
+  if (!rows.length) {
+    $("lb-list").innerHTML = `<p style="color:var(--muted);font-size:0.84rem;margin-top:8px;">Abhi koi official attempt record nahi hai.</p>`;
+    return;
+  }
+  $("lb-list").innerHTML = rows.map((r, i) => `
+    <div class="lb-row">
+      <div><strong>#${i + 1} ${r.student_name || "Student"}</strong> <span style="color:var(--muted);font-size:0.76rem;">• ${r.paper_title || ""}</span></div>
+      <div style="font-weight:800;color:var(--ice);">${r.score}/${r.max_score} <span style="color:var(--good);font-size:0.78rem;">(${r.accuracy}%)</span></div>
+    </div>
+  `).join("");
 }
 
-// ---------- DASHBOARD ----------
 function renderDashboard() {
   showView("dashboard");
   $("paper-title").textContent = paperTitle;
   $("dash-qcount").textContent = questions.length;
+  $("dash-mins").textContent = paperDurationMins;
   $("dash-marks").textContent = questions.length * 4;
-
   const counts = {};
   questions.forEach(q => counts[q.subject] = (counts[q.subject] || 0) + 1);
-  $("dash-subjects").innerHTML = Object.entries(counts).map(([subj, n]) => `
-    <div class="subj-card">
-      <h3>${subj}</h3>
-      <p>${n} Question${n > 1 ? "s" : ""} • +4 / −1 Marking</p>
-    </div>
+  $("dash-subjects").innerHTML = Object.entries(counts).map(([s, n]) => `
+    <div class="subj-card"><h3>${s}</h3><p>${n} Question${n > 1 ? "s" : ""} • +4 / −1 Marking</p></div>
   `).join("");
 
   const saved = localStorage.getItem(STORAGE_OFFICIAL);
@@ -843,46 +634,26 @@ function renderDashboard() {
   }
 }
 
-// ---------- TEST FLOW ----------
 function startTest(mode) {
-  state.mode = mode;
-  state.idx = 0;
-  state.answers = {};
-  state.marked = {};
-  state.times = {};
-  state.visits = {};
-  state.tabSwitches = 0;
-  state.globalLeft = Math.max(questions.length * 60, 180);
-  state.startedAt = Date.now();
-  $("mode-badge").textContent = mode === "official" ? "OFFICIAL" : "PRACTICE";
+  const sName = $("student-name").value.trim();
+  if (mode === "official" && !sName) { showToast("Pehle apna naam likho!"); $("student-name").focus(); return; }
+  state.mode = mode; state.idx = 0; state.answers = {}; state.marked = {}; state.times = {}; state.visits = {};
+  state.tabSwitches = 0; state.globalLeft = Math.max(paperDurationMins * 60, 180);
+  $("mode-badge").textContent = mode === "official" ? `OFFICIAL • ${sName}` : "PRACTICE";
   $("mode-badge").className = mode === "official" ? "pill" : "pill pill-warn";
-
-  showView("test");
-  renderQuestion();
-  startTimers();
-}
-
-function startTimers() {
+  showView("test"); renderQuestion();
   clearInterval(state.activeTimer);
   $("global-timer").textContent = fmtClock(state.globalLeft);
   state.activeTimer = setInterval(() => {
-    state.globalLeft--;
-    $("global-timer").textContent = fmtClock(state.globalLeft);
+    state.globalLeft--; $("global-timer").textContent = fmtClock(state.globalLeft);
     const q = questions[state.idx];
-    if (q) {
-      state.times[q.id] = (state.times[q.id] || 0) + 1;
-      $("q-timer").textContent = `${state.times[q.id]}s`;
-    }
-    if (state.globalLeft <= 0) {
-      finishTest();
-    }
+    if (q) { state.times[q.id] = (state.times[q.id] || 0) + 1; $("q-timer").textContent = `${state.times[q.id]}s`; }
+    if (state.globalLeft <= 0) finishTest();
   }, 1000);
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && !$("view-test").classList.contains("hidden")) {
-    state.tabSwitches++;
-  }
+  if (document.hidden && !$("view-test").classList.contains("hidden")) state.tabSwitches++;
 });
 
 function renderSubjectTabs() {
@@ -904,7 +675,6 @@ function renderSubjectTabs() {
 function renderQuestion() {
   const q = questions[state.idx];
   state.visits[q.id] = (state.visits[q.id] || 0) + 1;
-
   renderSubjectTabs();
   $("q-num").textContent = `Q${state.idx + 1}/${questions.length}`;
   $("q-subj").textContent = q.subject;
@@ -913,19 +683,12 @@ function renderQuestion() {
   $("q-timer").textContent = `${state.times[q.id] || 0}s`;
   $("q-text").textContent = q.text;
 
-  // Diagram / Chemistry Scroll
   const slot = $("q-diagram-slot");
-  if (q.diagramType === "svg" && q.diagram) {
-    slot.innerHTML = `<div class="diagram-box">${q.diagram}</div>`;
-  } else if (q.diagramType === "chem" && q.diagram) {
-    slot.innerHTML = `<div class="chem-scroll">${q.diagram}</div><div class="scroll-hint">← Scroll horizontally if long →</div>`;
-  } else if (q.diagramType === "img" && q.diagram) {
-    slot.innerHTML = `<div class="diagram-box"><img src="${q.diagram}" alt="Diagram" style="max-width:100%;border-radius:10px;"></div>`;
-  } else {
-    slot.innerHTML = "";
-  }
+  if (q.diagramType === "svg" && q.diagram) slot.innerHTML = `<div class="diagram-box">${q.diagram}</div>`;
+  else if (q.diagramType === "chem" && q.diagram) slot.innerHTML = `<div class="chem-scroll">${q.diagram}</div><div class="scroll-hint">← Scroll horizontally if long →</div>`;
+  else if (q.diagramType === "img" && q.diagram) slot.innerHTML = `<div class="diagram-box"><img src="${q.diagram}" alt="Diagram" style="max-width:100%;border-radius:10px;"></div>`;
+  else slot.innerHTML = "";
 
-  // Options
   const letters = ["A", "B", "C", "D"];
   const picked = state.answers[q.id];
   $("q-options").innerHTML = q.options.map((opt, i) => `
@@ -935,14 +698,11 @@ function renderQuestion() {
     </div>
   `).join("");
   $("q-options").querySelectorAll(".opt").forEach(el => {
-    el.onclick = () => {
-      state.answers[q.id] = Number(el.dataset.opt);
-      renderQuestion();
-    };
+    el.onclick = () => { state.answers[q.id] = Number(el.dataset.opt); renderQuestion(); };
   });
 }
 
-function finishTest() {
+async function finishTest() {
   clearInterval(state.activeTimer);
   let correct = 0, wrong = 0, skip = 0, totalTime = 0;
   questions.forEach(q => {
@@ -957,17 +717,23 @@ function finishTest() {
   const attempted = correct + wrong;
   const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
   const integrity = Math.max(0, 100 - state.tabSwitches * 10);
+  const sName = $("student-name").value.trim() || "Student";
 
   const result = {
     score, maxScore, correct, wrong, skip, accuracy, totalTime, integrity,
-    tabSwitches: state.tabSwitches,
-    answers: { ...state.answers },
-    times: { ...state.times },
+    tabSwitches: state.tabSwitches, answers: { ...state.answers }, times: { ...state.times },
     date: new Date().toLocaleString()
   };
 
   if (state.mode === "official") {
     localStorage.setItem(STORAGE_OFFICIAL, JSON.stringify(result));
+    const record = { student_name: sName, paper_title: paperTitle, score, max_score: maxScore, accuracy, integrity, total_time: totalTime };
+    if (sb) { try { await sb.from("cbt_attempts").insert(record); } catch (e) {} }
+    else {
+      const lb = JSON.parse(localStorage.getItem(STORAGE_LB) || "[]");
+      lb.unshift(record); localStorage.setItem(STORAGE_LB, JSON.stringify(lb.slice(0, 20)));
+    }
+    loadLeaderboard();
   }
   renderResult(result);
 }
@@ -980,9 +746,7 @@ function renderResult(res, filter = "all") {
   $("res-wrong").textContent = res.wrong;
   $("res-skip").textContent = res.skip;
   $("res-integrity").textContent = `Integrity ${res.integrity} • ${res.tabSwitches === 0 ? "Clean Attempt" : res.tabSwitches + " tab switch"}`;
-
-  const earned = res.correct * 4;
-  const neg = res.wrong;
+  const earned = res.correct * 4, neg = res.wrong;
   $("bar-good").style.width = `${Math.min(100, (earned / Math.max(1, res.maxScore)) * 100)}%`;
   $("bar-bad").style.width = `${Math.min(100, (neg / Math.max(1, res.maxScore)) * 100)}%`;
   $("res-math-line").innerHTML = `<span>Earned: +${earned} (${res.correct} × 4)</span><span>Negative: −${neg} (${res.wrong} × −1)</span>`;
@@ -998,9 +762,7 @@ function renderResult(res, filter = "all") {
     <div class="review-item ${status}">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
         <strong>Q${i + 1} (${q.subject})</strong>
-        <span class="pill ${status === "correct" ? "pill-good" : status === "wrong" ? "pill-bad" : "pill-warn"}">
-          ${status.toUpperCase()} • ${t}s
-        </span>
+        <span class="pill ${status === "correct" ? "pill-good" : status === "wrong" ? "pill-bad" : "pill-warn"}">${status.toUpperCase()} • ${t}s</span>
       </div>
       <div style="font-size:0.9rem;margin-bottom:8px;">${q.text}</div>
       <div style="font-size:0.82rem;color:var(--muted);">
@@ -1010,137 +772,115 @@ function renderResult(res, filter = "all") {
       ${q.explanation ? `<div style="font-size:0.82rem;color:#bae6fd;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);"><b>Explanation:</b> ${q.explanation}</div>` : ""}
     </div>
   `).join("") || `<p style="color:var(--muted);padding:12px 0;">Is filter mein koi question nahi hai.</p>`;
-
   window._lastShownResult = res;
 }
 
-// ---------- PALETTE ----------
-function openPalette() {
-  $("palette-grid").innerHTML = questions.map((q, i) => {
-    const cls = [
-      "pal-btn",
-      state.answers[q.id] !== undefined ? "answered" : "",
-      state.marked[q.id] ? "marked" : "",
-      i === state.idx ? "current" : ""
-    ].join(" ");
-    return `<button class="${cls}" data-i="${i}">${i + 1}</button>`;
-  }).join("");
-  $("palette-grid").querySelectorAll(".pal-btn").forEach(b => {
-    b.onclick = () => {
-      state.idx = Number(b.dataset.i);
-      $("palette-modal").classList.add("hidden");
-      renderQuestion();
-    };
-  });
-  $("palette-modal").classList.remove("hidden");
-}
-
-// ---------- EVENTS ----------
+// Events
 $("btn-start-official").onclick = () => startTest("official");
 $("btn-start-practice").onclick = () => startTest("practice");
 $("btn-reattempt").onclick = () => startTest("practice");
 $("btn-back-dash").onclick = () => renderDashboard();
-
-$("btn-view-last-result").onclick = () => {
-  const saved = localStorage.getItem(STORAGE_OFFICIAL);
-  if (saved) renderResult(JSON.parse(saved));
-};
+$("btn-refresh-lb").onclick = () => { loadLeaderboard(); showToast("Refreshed!"); };
+$("btn-view-last-result").onclick = () => { const s = localStorage.getItem(STORAGE_OFFICIAL); if (s) renderResult(JSON.parse(s)); };
 $("btn-open-result-2").onclick = $("btn-view-last-result").onclick;
-
-$("btn-prev").onclick = () => {
-  if (state.idx > 0) { state.idx--; renderQuestion(); }
+$("btn-prev").onclick = () => { if (state.idx > 0) { state.idx--; renderQuestion(); } };
+$("btn-clear").onclick = () => { delete state.answers[questions[state.idx].id]; renderQuestion(); };
+$("btn-mark").onclick = () => { state.marked[questions[state.idx].id] = true; if (state.idx < questions.length - 1) state.idx++; renderQuestion(); };
+$("btn-save-next").onclick = () => { if (state.idx < questions.length - 1) { state.idx++; renderQuestion(); } else showToast("Last question! Submit dabao."); };
+$("btn-submit").onclick = () => { if (confirm("Submit test now?")) finishTest(); };
+$("btn-palette").onclick = () => {
+  $("palette-grid").innerHTML = questions.map((q, i) => `
+    <button class="pal-btn ${state.answers[q.id] !== undefined ? "answered" : ""} ${state.marked[q.id] ? "marked" : ""} ${i === state.idx ? "current" : ""}" data-i="${i}">${i + 1}</button>
+  `).join("");
+  $("palette-grid").querySelectorAll(".pal-btn").forEach(b => {
+    b.onclick = () => { state.idx = Number(b.dataset.i); $("palette-modal").classList.add("hidden"); renderQuestion(); };
+  });
+  $("palette-modal").classList.remove("hidden");
 };
-$("btn-clear").onclick = () => {
-  delete state.answers[questions[state.idx].id];
-  renderQuestion();
-};
-$("btn-mark").onclick = () => {
-  state.marked[questions[state.idx].id] = true;
-  if (state.idx < questions.length - 1) state.idx++;
-  renderQuestion();
-};
-$("btn-save-next").onclick = () => {
-  if (state.idx < questions.length - 1) { state.idx++; renderQuestion(); }
-  else showToast("Last question! Submit button dabao.");
-};
-$("btn-submit").onclick = () => {
-  if (confirm("Submit test now?")) finishTest();
-};
-$("btn-palette").onclick = openPalette;
 $("btn-close-palette").onclick = () => $("palette-modal").classList.add("hidden");
-
 document.querySelectorAll("[data-filter]").forEach(btn => {
-  btn.onclick = () => {
-    if (window._lastShownResult) renderResult(window._lastShownResult, btn.dataset.filter);
-  };
+  btn.onclick = () => { if (window._lastShownResult) renderResult(window._lastShownResult, btn.dataset.filter); };
 });
 
-// Admin
-$("btn-admin").onclick = () => {
-  $("admin-title").value = paperTitle;
-  $("admin-json").value = JSON.stringify(questions, null, 2);
-  $("admin-modal").classList.remove("hidden");
+// Admin Auth & JSON File Upload
+$("btn-admin").onclick = () => { $("admin-pass-input").value = ""; $("admin-auth-modal").classList.remove("hidden"); };
+$("btn-close-auth").onclick = () => $("admin-auth-modal").classList.add("hidden");
+$("btn-admin-unlock").onclick = () => {
+  if ($("admin-pass-input").value === ADMIN_PASS) {
+    $("admin-auth-modal").classList.add("hidden");
+    $("admin-title").value = paperTitle;
+    $("admin-json").value = JSON.stringify(questions, null, 2);
+    $("upload-file-status").textContent = 'Array [...] ya object {"questions":[...]} dono supported hain.';
+    $("admin-modal").classList.remove("hidden");
+  } else showToast("Galat password!");
 };
 $("btn-close-admin").onclick = () => $("admin-modal").classList.add("hidden");
-$("btn-save-paper").onclick = () => {
+
+$("admin-json-file").onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
   try {
-    const parsed = JSON.parse($("admin-json").value);
-    if (!Array.isArray(parsed) || !parsed.length) throw new Error("Array empty hai");
-    paperTitle = $("admin-title").value.trim() || "Custom NEET CBT";
-    questions = parsed;
-    localStorage.setItem(STORAGE_PAPER, JSON.stringify({ title: paperTitle, questions }));
+    const text = await file.text();
+    const { title, durationMinutes, list } = parsePaperPayload(text);
+    $("admin-title").value = title;
+    $("admin-json").value = JSON.stringify(list, null, 2);
+    paperDurationMins = durationMinutes;
+    $("upload-file-status").textContent = `Loaded: ${file.name} (${list.length} questions, ${durationMinutes} min). Ab Save Paper dabao!`;
+    showToast(`${file.name} loaded (${list.length} Qs)`);
+  } catch (err) {
+    $("upload-file-status").textContent = `Error: ${err.message}`;
+    alert("Invalid JSON file: " + err.message);
+  }
+  e.target.value = "";
+};
+
+$("btn-save-paper").onclick = async () => {
+  try {
+    const { title, durationMinutes, list } = parsePaperPayload($("admin-json").value);
+    paperTitle = title;
+    paperDurationMins = durationMinutes;
+    questions = list;
+    localStorage.setItem(STORAGE_PAPER, JSON.stringify({ title: paperTitle, durationMinutes: paperDurationMins, questions }));
+    if (sb) {
+      await sb.from("cbt_papers").upsert({ id: 1, title: paperTitle, questions, updated_at: new Date().toISOString() });
+      showToast("Saved locally & synced to Supabase!");
+    } else {
+      showToast("Saved locally!");
+    }
     $("admin-modal").classList.add("hidden");
     renderDashboard();
-    showToast("Paper saved successfully!");
-  } catch (e) {
-    alert("Invalid JSON: " + e.message);
-  }
+  } catch (e) { alert("Error: " + e.message); }
+};
+
+$("btn-copy-link").onclick = () => {
+  const url = `${location.origin}${location.pathname}?mode=student`;
+  navigator.clipboard?.writeText(url); showToast("Student link copied!");
 };
 $("btn-reset-sample").onclick = () => {
   localStorage.removeItem(STORAGE_PAPER);
-  loadPaper();
-  $("admin-title").value = paperTitle;
-  $("admin-json").value = JSON.stringify(questions, null, 2);
-  renderDashboard();
-  showToast("Sample paper restored!");
+  paperTitle = SAMPLE_TITLE; paperDurationMins = 180; questions = structuredClone(SAMPLE_QUESTIONS);
+  $("admin-title").value = paperTitle; $("admin-json").value = JSON.stringify(questions, null, 2);
+  renderDashboard(); showToast("Sample restored!");
 };
 $("btn-download-json").onclick = () => {
-  const blob = new Blob([$("admin-json").value], { type: "application/json" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "neet-cbt-paper.json";
-  a.click();
+  a.href = URL.createObjectURL(new Blob([$("admin-json").value], { type: "application/json" }));
+  a.download = "neet-cbt-paper.json"; a.click();
 };
 
-// ---------- FALLING SNOW ----------
+// Snow
 let snowOn = true;
-const canvas = $("snow-canvas");
-const ctx = canvas.getContext("2d");
+const canvas = $("snow-canvas"), ctx = canvas.getContext("2d");
 let flakes = [];
 function resizeSnow() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  flakes = Array.from({ length: 45 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: 1.2 + Math.random() * 2.4,
-    s: 0.4 + Math.random() * 0.9,
-    d: Math.random() * Math.PI * 2
-  }));
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  flakes = Array.from({ length: 45 }, () => ({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: 1.2+Math.random()*2.4, s: 0.4+Math.random()*0.9, d: Math.random()*Math.PI*2 }));
 }
 function drawSnow() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (snowOn) {
-    ctx.fillStyle = "rgba(224, 242, 254, 0.55)";
-    ctx.beginPath();
-    flakes.forEach(f => {
-      f.y += f.s;
-      f.d += 0.01;
-      f.x += Math.sin(f.d) * 0.35;
-      if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
-      ctx.moveTo(f.x, f.y);
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    });
+    ctx.fillStyle = "rgba(224,242,254,0.55)"; ctx.beginPath();
+    flakes.forEach(f => { f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d)*0.35; if (f.y > canvas.height) { f.y = -4; f.x = Math.random()*canvas.width; } ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); });
     ctx.fill();
   }
   requestAnimationFrame(drawSnow);
@@ -1148,9 +888,7 @@ function drawSnow() {
 $("btn-snow").onclick = () => { snowOn = !snowOn; showToast(snowOn ? "Snow ON" : "Snow OFF"); };
 window.addEventListener("resize", resizeSnow);
 
-// Init
 loadPaper();
-renderDashboard();
 resizeSnow();
 drawSnow();
 </script>
